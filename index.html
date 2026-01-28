@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>النظام المالي المتكامل</title>
+
+<style>
+body{
+  font-family: Arial;
+  direction: rtl;
+  background:#f2f2f2;
+  padding:20px;
+}
+h1,h2,h3{text-align:center}
+.nav button{
+  padding:8px 16px;
+  margin:4px;
+  border:none;
+  background:#4CAF50;
+  color:#fff;
+  border-radius:6px;
+  cursor:pointer;
+}
+.section{display:none}
+.section.active{display:block}
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  margin-top:15px;
+}
+th,td{
+  border:1px solid #000;
+  padding:6px;
+  text-align:center;
+}
+input{padding:4px}
+.dashboard{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  margin-bottom:15px;
+}
+.card{
+  background:#fff;
+  padding:10px 15px;
+  border-radius:6px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>لوحة التحكم المالية</h1>
+
+<!-- Dashboard -->
+<div class="dashboard">
+  <div class="card">💰 المبيعات: <span id="dSales">0</span></div>
+  <div class="card">📦 المشتريات: <span id="dPurchases">0</span></div>
+  <div class="card">🧾 المصروفات: <span id="dExpenses">0</span></div>
+  <div class="card">📏 الأمتار: <span id="dMeters">0</span></div>
+</div>
+
+<!-- Navigation -->
+<div class="nav" style="text-align:center">
+<button onclick="show('expenses')">المصروفات</button>
+<button onclick="show('purchases')">المشتريات</button>
+<button onclick="show('sales')">المبيعات</button>
+<button onclick="show('profit')">الأرباح والخسارة</button>
+</div>
+
+<!-- ================= المصروفات ================= -->
+<div id="expenses" class="section active">
+<h2>تسجيل المصروفات</h2>
+
+<form onsubmit="addExpense(event)">
+التاريخ <input type="date" id="edate" required>
+الوصف <input type="text" id="edesc" required>
+العدد <input type="number" id="eqty" step="0.01" value="1">
+سعر الوحدة <input type="number" id="eprice" step="0.01" value="0">
+<button>إضافة</button>
+</form>
+
+<table>
+<thead>
+<tr>
+<th>التاريخ</th><th>الوصف</th><th>العدد</th><th>السعر</th><th>الإجمالي</th><th>إجراءات</th>
+</tr>
+</thead>
+<tbody id="etable"></tbody>
+</table>
+
+<h3>إجمالي المصروفات: <span id="etotal">0</span></h3>
+</div>
+
+<!-- ================= المشتريات ================= -->
+<div id="purchases" class="section">
+<h2>تسجيل المشتريات</h2>
+
+<form onsubmit="addPurchase(event)">
+التاريخ <input type="date" id="pdate" required>
+المورد <input type="text" id="pclient" required><br><br>
+
+ألواح:
+عدد <input type="number" id="bqty" step="0.01">
+سعر <input type="number" id="bprice" step="0.01"><br>
+
+معجون:
+عدد <input type="number" id="paqty" step="0.01">
+سعر <input type="number" id="paprice" step="0.01"><br>
+
+أخرى:
+تفاصيل <input type="text" id="podetail">
+سعر <input type="number" id="poprice" step="0.01">
+
+<button>إضافة</button>
+</form>
+
+<table>
+<thead>
+<tr>
+<th>التاريخ</th><th>المورد</th><th>الإجمالي</th><th>إجراءات</th>
+</tr>
+</thead>
+<tbody id="ptable"></tbody>
+</table>
+
+<h3>إجمالي المشتريات: <span id="ptotal">0</span></h3>
+</div>
+
+<!-- ================= المبيعات ================= -->
+<div id="sales" class="section">
+<h2>تسجيل المبيعات</h2>
+
+<form onsubmit="addSale(event)">
+التاريخ <input type="date" id="sdate" required>
+العميل <input type="text" id="sclient" required><br>
+
+عدد الأمتار <input type="number" id="meters" step="0.01">
+سعر المتر <input type="number" id="mprice" step="0.01"><br>
+
+أخرى:
+تفاصيل <input type="text" id="sodetail">
+سعر <input type="number" id="soprice" step="0.01">
+
+<button>إضافة</button>
+</form>
+
+<table>
+<thead>
+<tr>
+<th>التاريخ</th><th>العميل</th><th>الأمتار</th><th>الإجمالي</th><th>إجراءات</th>
+</tr>
+</thead>
+<tbody id="stable"></tbody>
+</table>
+
+<h3>إجمالي المبيعات: <span id="stotal">0</span></h3>
+</div>
+
+<!-- ================= الأرباح ================= -->
+<div id="profit" class="section">
+<h2>الأرباح والخسارة</h2>
+
+فلترة بالشهر:
+<input type="month" id="fmonth">
+<button onclick="calcProfit()">تطبيق</button>
+<button onclick="exportExcel()">📤 تصدير Excel</button>
+
+<h3>إجمالي المصروفات: <span id="fe">0</span></h3>
+<h3>إجمالي المشتريات: <span id="fp">0</span></h3>
+<h3>إجمالي المبيعات: <span id="fs">0</span></h3>
+<h3>الربح / الخسارة: <span id="profitval">0</span></h3>
+
+<h3>إجمالي الأمتار المباعة حتى الآن: <span id="allmeters">0</span></h3>
+</div>
+
+<script>
+let expenses=JSON.parse(localStorage.expenses||"[]");
+let purchases=JSON.parse(localStorage.purchases||"[]");
+let sales=JSON.parse(localStorage.sales||"[]");
+
+/* Navigation */
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+calcProfit();
+}
+
+/* ================= المصروفات ================= */
+function addExpense(e){
+e.preventDefault();
+expenses.push({
+date:edate.value,
+desc:edesc.value,
+qty:+eqty.value,
+price:+eprice.value
+});
+save();
+}
+
+function editExpense(i){
+let x=expenses[i];
+edate.value=x.date;
+edesc.value=x.desc;
+eqty.value=x.qty;
+eprice.value=x.price;
+expenses.splice(i,1);
+save();
+}
+
+function drawExpenses(){
+let t=0,html="";
+expenses.forEach((x,i)=>{
+let total=x.qty*x.price;
+t+=total;
+html+=`
+<tr>
+<td>${x.date}</td>
+<td>${x.desc}</td>
+<td>${x.qty}</td>
+<td>${x.price}</td>
+<td>${total}</td>
+<td>
+<button onclick="editExpense(${i})">✏️</button>
+<button onclick="del('expenses',${i})">🗑️</button>
+</td>
+</tr>`;
+});
+etable.innerHTML=html;
+etotal.innerText=t;
+}
+
+/* ================= المشتريات ================= */
+function addPurchase(e){
+e.preventDefault();
+purchases.push({
+date:pdate.value,
+client:pclient.value,
+total:(+bqty.value*bprice.value)+(+paqty.value*paprice.value)+(+poprice.value)
+});
+save();
+}
+
+function editPurchase(i){
+let x=purchases[i];
+pdate.value=x.date;
+pclient.value=x.client;
+purchases.splice(i,1);
+save();
+}
+
+function drawPurchases(){
+let t=0,html="";
+purchases.forEach((x,i)=>{
+t+=x.total;
+html+=`
+<tr>
+<td>${x.date}</td>
+<td>${x.client}</td>
+<td>${x.total}</td>
+<td>
+<button onclick="editPurchase(${i})">✏️</button>
+<button onclick="del('purchases',${i})">🗑️</button>
+</td>
+</tr>`;
+});
+ptable.innerHTML=html;
+ptotal.innerText=t;
+}
+
+/* ================= المبيعات ================= */
+function addSale(e){
+e.preventDefault();
+sales.push({
+date:sdate.value,
+client:sclient.value,
+meters:+meters.value,
+total:(+meters.value*mprice.value)+(+soprice.value)
+});
+save();
+}
+
+function editSale(i){
+let x=sales[i];
+sdate.value=x.date;
+sclient.value=x.client;
+meters.value=x.meters;
+mprice.value=(x.total/x.meters)||0;
+soprice.value=0;
+sales.splice(i,1);
+save();
+}
+
+function drawSales(){
+let t=0,m=0,html="";
+sales.forEach((x,i)=>{
+t+=x.total;
+m+=x.meters;
+html+=`
+<tr>
+<td>${x.date}</td>
+<td>${x.client}</td>
+<td>${x.meters}</td>
+<td>${x.total}</td>
+<td>
+<button onclick="editSale(${i})">✏️</button>
+<button onclick="del('sales',${i})">🗑️</button>
+</td>
+</tr>`;
+});
+stable.innerHTML=html;
+stotal.innerText=t;
+allmeters.innerText=m;
+}
+
+/* ================= الأرباح ================= */
+function calcProfit(){
+let month=fmonth.value;
+let ex=expenses,pu=purchases,sa=sales;
+if(month){
+ex=ex.filter(x=>x.date.startsWith(month));
+pu=pu.filter(x=>x.date.startsWith(month));
+sa=sa.filter(x=>x.date.startsWith(month));
+}
+let e=ex.reduce((s,x)=>s+(x.qty*x.price),0);
+let p=pu.reduce((s,x)=>s+x.total,0);
+let s=sa.reduce((s,x)=>s+x.total,0);
+
+fe.innerText=e;
+fp.innerText=p;
+fs.innerText=s;
+profitval.innerText=s-e-p;
+}
+
+/* ================= Excel ================= */
+function exportExcel(){
+let csv="النوع,التاريخ,الوصف,القيمة\n";
+expenses.forEach(x=>csv+=`مصروف,${x.date},${x.desc},${x.qty*x.price}\n`);
+purchases.forEach(x=>csv+=`مشتريات,${x.date},${x.client},${x.total}\n`);
+sales.forEach(x=>csv+=`مبيعات,${x.date},${x.client},${x.total}\n`);
+let blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+let link=document.createElement("a");
+link.href=URL.createObjectURL(blob);
+link.download="financial_report.csv";
+link.click();
+}
+
+/* ================= عام ================= */
+function del(type,i){
+if(!confirm("تأكيد الحذف؟"))return;
+eval(type).splice(i,1);
+save();
+}
+
+function save(){
+localStorage.expenses=JSON.stringify(expenses);
+localStorage.purchases=JSON.stringify(purchases);
+localStorage.sales=JSON.stringify(sales);
+drawAll();
+}
+
+function drawAll(){
+drawExpenses();
+drawPurchases();
+drawSales();
+calcProfit();
+
+dSales.innerText=sales.reduce((s,x)=>s+x.total,0);
+dPurchases.innerText=purchases.reduce((s,x)=>s+x.total,0);
+dExpenses.innerText=expenses.reduce((s,x)=>s+(x.qty*x.price),0);
+dMeters.innerText=sales.reduce((s,x)=>s+x.meters,0);
+}
+
+drawAll();
+</script>
+
+</body>
+  </html>
